@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, X, Flag } from 'lucide-react';
-import { getFuelLogs, getDieselRates, createFuelLog } from '../api/client';
+import { getFuelLogs, getDieselRates, createFuelLog, getVehicles } from '../api/client';
 import { useWebSocket } from '../hooks/useWebSocket';
 
 const INR = n => '₹' + Number(n).toLocaleString('en-IN');
@@ -64,7 +64,7 @@ const FuelManagement = () => {
     Promise.all([
       getFuelLogs(),
       getDieselRates(),
-      fetch('http://localhost:3001/api/vehicles').then(r=>r.json()),
+      getVehicles(),
     ]).then(([ls,rs,vs]) => {
       setLogs(ls); setRates(rs); setVehicles(vs); setLoading(false);
     }).catch(()=>setLoading(false));

@@ -1,14 +1,23 @@
 // ============================================================
 // DravYantra API Client — Axios base instance
-// All requests go to http://localhost:3001/api
+// Uses real backend when reachable, falls back seamlessly to
+// demoData on static deployments (e.g. GitHub Pages).
 // ============================================================
 import axios from 'axios';
+import {
+  demoDashboard, demoVehicles, demoVehicle, demoCreateVehicle, demoUpdateVehicle,
+  demoDrivers, demoDriver, demoCreateDriver, demoUpdateDriver,
+  demoTrips, demoTrip, demoCreateTrip, demoUpdateTrip,
+  demoFuelLogs, demoDieselRates, demoCreateFuelLog, demoUpdateFuelLog,
+  demoAlerts, demoActiveAlerts, demoAckAlert, demoDeleteAlert,
+  demoFuelAnalytics, demoDriverAnalytics, demoCompliance,
+} from './demoData';
 
-const BASE = 'http://localhost:3001/api';
+const BASE = import.meta.env.VITE_API_URL || 'http://localhost:3001/api';
 
 export const api = axios.create({
   baseURL: BASE,
-  timeout: 8000,
+  timeout: 2500,
   headers: { 'Content-Type': 'application/json' },
 });
 
@@ -18,6 +27,8 @@ api.interceptors.request.use(cfg => {
   if (token) cfg.headers.Authorization = `Bearer ${token}`;
   return cfg;
 });
+
+const withFallback = (req, fallback) => req().then(r => r.data).catch(() => fallback());
 
 // ── Auth ────────────────────────────────────────────────────
 export const login = (email, password) =>
@@ -29,41 +40,41 @@ export const login = (email, password) =>
 export const logout = () => { localStorage.removeItem('dy_token'); };
 
 // ── Dashboard ───────────────────────────────────────────────
-export const getDashboard = () => api.get('/dashboard').then(r => r.data);
+export const getDashboard       = ()        => withFallback(() => api.get('/dashboard'), demoDashboard);
 
 // ── Vehicles ────────────────────────────────────────────────
-export const getVehicles       = ()        => api.get('/vehicles').then(r => r.data);
-export const getVehicle        = (id)      => api.get(`/vehicles/${id}`).then(r => r.data);
-export const createVehicle     = (body)    => api.post('/vehicles', body).then(r => r.data);
-export const updateVehicle     = (id, body)=> api.patch(`/vehicles/${id}`, body).then(r => r.data);
+export const getVehicles        = ()        => withFallback(() => api.get('/vehicles'), demoVehicles);
+export const getVehicle         = (id)      => withFallback(() => api.get(`/vehicles/${id}`), () => demoVehicle(id));
+export const createVehicle      = (body)    => withFallback(() => api.post('/vehicles', body), () => demoCreateVehicle(body));
+export const updateVehicle      = (id, body)=> withFallback(() => api.patch(`/vehicles/${id}`, body), () => demoUpdateVehicle(id, body));
 
 // ── Drivers ─────────────────────────────────────────────────
-export const getDrivers        = ()        => api.get('/drivers').then(r => r.data);
-export const getDriver         = (id)      => api.get(`/drivers/${id}`).then(r => r.data);
-export const createDriver      = (body)    => api.post('/drivers', body).then(r => r.data);
-export const updateDriver      = (id, body)=> api.patch(`/drivers/${id}`, body).then(r => r.data);
+export const getDrivers         = ()        => withFallback(() => api.get('/drivers'), demoDrivers);
+export const getDriver          = (id)      => withFallback(() => api.get(`/drivers/${id}`), () => demoDriver(id));
+export const createDriver       = (body)    => withFallback(() => api.post('/drivers', body), () => demoCreateDriver(body));
+export const updateDriver       = (id, body)=> withFallback(() => api.patch(`/drivers/${id}`, body), () => demoUpdateDriver(id, body));
 
 // ── Trips ───────────────────────────────────────────────────
-export const getTrips          = ()        => api.get('/trips').then(r => r.data);
-export const getTrip           = (id)      => api.get(`/trips/${id}`).then(r => r.data);
-export const createTrip        = (body)    => api.post('/trips', body).then(r => r.data);
-export const updateTrip        = (id, body)=> api.patch(`/trips/${id}`, body).then(r => r.data);
+export const getTrips           = ()        => withFallback(() => api.get('/trips'), demoTrips);
+export const getTrip            = (id)      => withFallback(() => api.get(`/trips/${id}`), () => demoTrip(id));
+export const createTrip         = (body)    => withFallback(() => api.post('/trips', body), () => demoCreateTrip(body));
+export const updateTrip         = (id, body)=> withFallback(() => api.patch(`/trips/${id}`, body), () => demoUpdateTrip(id, body));
 
 // ── Fuel ────────────────────────────────────────────────────
-export const getFuelLogs       = ()        => api.get('/fuel').then(r => r.data);
-export const getDieselRates    = ()        => api.get('/fuel/rates').then(r => r.data);
-export const createFuelLog     = (body)    => api.post('/fuel', body).then(r => r.data);
-export const updateFuelLog     = (id, body)=> api.patch(`/fuel/${id}`, body).then(r => r.data);
+export const getFuelLogs        = ()        => withFallback(() => api.get('/fuel'), demoFuelLogs);
+export const getDieselRates     = ()        => withFallback(() => api.get('/fuel/rates'), demoDieselRates);
+export const createFuelLog      = (body)    => withFallback(() => api.post('/fuel', body), () => demoCreateFuelLog(body));
+export const updateFuelLog      = (id, body)=> withFallback(() => api.patch(`/fuel/${id}`, body), () => demoUpdateFuelLog(id, body));
 
 // ── Alerts ──────────────────────────────────────────────────
-export const getAlerts         = ()        => api.get('/alerts').then(r => r.data);
-export const getActiveAlerts   = ()        => api.get('/alerts/active').then(r => r.data);
-export const ackAlert          = (id)      => api.patch(`/alerts/${id}/ack`).then(r => r.data);
-export const deleteAlert       = (id)      => api.delete(`/alerts/${id}`).then(r => r.data);
+export const getAlerts          = ()        => withFallback(() => api.get('/alerts'), demoAlerts);
+export const getActiveAlerts    = ()        => withFallback(() => api.get('/alerts/active'), demoActiveAlerts);
+export const ackAlert           = (id)      => withFallback(() => api.patch(`/alerts/${id}/ack`), () => demoAckAlert(id));
+export const deleteAlert        = (id)      => withFallback(() => api.delete(`/alerts/${id}`), () => demoDeleteAlert(id));
 
 // ── Analytics ───────────────────────────────────────────────
-export const getFuelAnalytics  = ()        => api.get('/analytics/fuel').then(r => r.data);
-export const getDriverAnalytics= ()        => api.get('/analytics/drivers').then(r => r.data);
+export const getFuelAnalytics   = ()        => withFallback(() => api.get('/analytics/fuel'), demoFuelAnalytics);
+export const getDriverAnalytics = ()        => withFallback(() => api.get('/analytics/drivers'), demoDriverAnalytics);
 
 // ── Compliance ──────────────────────────────────────────────
-export const getCompliance     = ()        => api.get('/compliance').then(r => r.data);
+export const getCompliance      = ()        => withFallback(() => api.get('/compliance'), demoCompliance);

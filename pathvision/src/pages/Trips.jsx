@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, X, Filter } from 'lucide-react';
-import { getTrips, createTrip, updateTrip } from '../api/client';
+import { getTrips, createTrip, updateTrip, getVehicles, getDrivers } from '../api/client';
 import { useWebSocket } from '../hooks/useWebSocket';
 
 const STATUS_STYLE = {
@@ -77,8 +77,8 @@ const Trips = () => {
   useEffect(() => {
     Promise.all([
       getTrips(),
-      fetch('http://localhost:3001/api/vehicles').then(r=>r.json()),
-      fetch('http://localhost:3001/api/drivers').then(r=>r.json()),
+      getVehicles(),
+      getDrivers(),
     ]).then(([ts,vs,ds]) => {
       setTrips(ts); setVehicles(vs); setDrivers(ds); setLoading(false);
     }).catch(()=>setLoading(false));

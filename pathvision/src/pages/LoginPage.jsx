@@ -56,7 +56,7 @@ const LoginPage = ({ onLogin }) => {
       <div className="login-left">
         <div style={{ textAlign: 'center', maxWidth: 480 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: 40 }}>
-            <img src="/logo.png" alt="DravYantra" style={{ height: 64, width: 'auto', objectFit: 'contain' }} />
+            <img src={`${import.meta.env.BASE_URL}logo.png`} alt="DravYantra" style={{ height: 64, width: 'auto', objectFit: 'contain' }} />
           </div>
           <p style={{ fontSize: 18, color: '#94a3b8', lineHeight: 1.7, marginBottom: 40 }}>
             India's most powerful fleet intelligence platform. Real-time GPS, fuel monitoring, driver analytics & compliance — all in one place.
@@ -84,7 +84,7 @@ const LoginPage = ({ onLogin }) => {
         <div style={{ width: '100%', maxWidth: 380 }}>
           <div style={{ marginBottom: 28, textAlign: 'center' }}>
             <img
-              src="/logo.png"
+              src={`${import.meta.env.BASE_URL}logo.png`}
               alt="DravYantra"
               style={{ height: 52, width: 'auto', objectFit: 'contain', margin: '0 auto 16px', display: 'block', filter: 'none' }}
             />

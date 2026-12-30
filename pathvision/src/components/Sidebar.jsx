@@ -44,7 +44,7 @@ const Sidebar = ({ currentTab, setCurrentTab, onLogout, mobileOpen }) => {
       {/* Brand */}
       <div className="sidebar-brand">
         <img
-          src="/logo.png"
+          src={`${import.meta.env.BASE_URL}logo.png`}
           alt="DravYantra Logo"
           style={{
             height: 40, width: 'auto',
